@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        
+        .container {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 350px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        #cityInput {
+            padding: 10px;
+            width: 80%;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        
+        #getWeatherBtn {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        #getWeatherBtn:hover {
+            background-color: #0056b3;
+        }
+        
+        #weatherInfo {
+            margin-top: 20px;
+            text-align: left;
+            color: #555;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Weather App</h1>
+        <input type="text" id="cityInput" placeholder="Enter city name">
+        <button id="getWeatherBtn">Get Weather</button>
+        <div id="weatherInfo">
+            </div>
+    </div>
+
+    <script>
+        document.getElementById('getWeatherBtn').addEventListener('click', () => {
+            const city = document.getElementById('cityInput').value;
+            if (city) {
+                getWeatherData(city);
+            } else {
+                alert('Please enter a city name.');
+            }
+        });
+
+        function getWeatherData(city) {
+            const apiKey = 'f213ddde2b734745b35111037251809'; 
+            const apiUrl = `http://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&aqi=yes`;
+
+            fetch(apiUrl)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('City not found or API error.');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    displayWeatherData(data);
+                })
+                .catch(error => {
+                    const weatherInfo = document.getElementById('weatherInfo');
+                    weatherInfo.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+                });
+        }
+
+        function displayWeatherData(data) {
+            const weatherInfo = document.getElementById('weatherInfo');
+            const tempC = data.current.temp_c;
+            const conditionText = data.current.condition.text;
+            const humidity = data.current.humidity;
+            const windKph = data.current.wind_kph;
+            const locationName = data.location.name;
+            const country = data.location.country;
+
+            weatherInfo.innerHTML = `
+                <h2>${locationName}, ${country}</h2>
+                <p><strong>Temperature:</strong> ${tempC}°C</p>
+                <p><strong>Condition:</strong> ${conditionText}</p>
+                <p><strong>Humidity:</strong> ${humidity}%</p>
+                <p><strong>Wind Speed:</strong> ${windKph} kph</p>
+            `;
+        }
+    </script>
+
+</body>
+</html>
